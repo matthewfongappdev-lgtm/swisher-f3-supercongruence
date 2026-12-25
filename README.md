@@ -1,6 +1,6 @@
 # Swisher's supercongruence (F.3) for primes congruent to 3 modulo 4
 
-Lean 4 proof by Matthew Fong (Tonbridge School, Tonbridge, UK), December 2026.
+Note: [PDF](paper/Fong-Swisher-F3.pdf), [LaTeX source](paper/Fong-Swisher-F3.tex). Lean 4 proof by Matthew Fong (Tonbridge School, Tonbridge, UK), December 2026. No human referee has checked the result.
 
 **Source.** H. Swisher, *On the supercongruence conjectures of van Hamme*, Res. Math. Sci. 2 (2015), Art. 18, [arXiv:1504.01028](https://arxiv.org/abs/1504.01028), conjecture (F.3), cases 2 and 3.
 

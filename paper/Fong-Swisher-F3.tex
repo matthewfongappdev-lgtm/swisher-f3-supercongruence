@@ -1,0 +1,341 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools,booktabs,enumitem}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{newunicodechar}
+\newunicodechar{ℕ}{\ensuremath{\mathbb N}}\newunicodechar{ℤ}{\ensuremath{\mathbb Z}}\newunicodechar{≤}{\ensuremath{\le}}\newunicodechar{∨}{\ensuremath{\vee}}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Zp}{\Z_{(p)}}
+\newcommand{\hf}{\tfrac12}
+\hypersetup{pdftitle={Swisher's supercongruence (F.3) for primes congruent to 3 modulo 4},pdfauthor={Yik Chun (Matthew) Fong}}
+
+\title[Swisher's (F.3) for $p\equiv3\pmod4$]{Swisher's supercongruence (F.3)\\ for primes congruent to 3 modulo 4}
+\author{Yik Chun (Matthew) Fong}
+\address{Tonbridge School, Tonbridge, United Kingdom}
+\date{26 December 2026}
+\subjclass[2020]{11B65, 11A07, 33C20}
+\keywords{supercongruence, truncated hypergeometric series, Van Hamme, Lagrange interpolation, formal proof}
+
+\begin{document}
+\begin{abstract}
+For $m\ge0$ let $S(m)=\sum_{k=0}^{m}(-1)^k(8k+1)(\tfrac14)_k^3/k!^3$. Swisher conjectured three Dwork-type congruences
+for $S$, labelled (F.3). Guo and Zudilin proved the case $p\equiv1\pmod4$. We prove the two cases with $p\equiv3\pmod4$: for every
+such prime and every $r\ge2$,
+\[
+S\bigl(\lfloor p^r/4\rfloor\bigr)\equiv p^2\,S\bigl(\lfloor p^{r-2}/4\rfloor\bigr)\pmod{p^{e}},\qquad
+e=\begin{cases}3r-2&r\text{ even},\\ r&r\text{ odd}.\end{cases}
+\]
+The proof writes $S$ as a sum of Lagrange interpolation weights and estimates their $p$-adic valuations. The theorem has been
+checked in the Lean proof assistant.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Write $(a)_k=a(a+1)\cdots(a+k-1)$ with $(a)_0=1$, and for an integer $m\ge0$ put
+\begin{equation}\label{eq:S}
+S(m)=\sum_{k=0}^{m}(-1)^k(8k+1)\frac{(\frac14)_k^3}{k!^3}.
+\end{equation}
+These are the partial sums of Ramanujan's series $\sum_k(-1)^k(8k+1)(\frac14)_k^3/k!^3=2\sqrt2/(\sqrt\pi\,\Gamma(\frac34)^2)$. Van Hamme
+\cite{VH} conjectured a $p$-adic analogue, labelled (F.2), for primes $p\equiv1\pmod4$; it concerns $S(\frac{p-1}{4})$ modulo $p^3$. Swisher
+\cite{Sw} proposed general versions modulo higher powers of $p$, labelled (F.3), with three cases:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item $S(\frac{p^r-1}{4})\equiv(-1)^{(p^2-1)/8}\,p\,S(\frac{p^{r-1}-1}{4})\pmod{p^{3r}}$ for $p\equiv1\pmod4$ and $r\ge1$;
+\item $S(\frac{p^r-1}{4})\equiv p^2S(\frac{p^{r-2}-1}{4})\pmod{p^{3r-2}}$ for $p\equiv3\pmod4$ and even $r\ge2$;
+\item $S(\frac{p^r-3}{4})\equiv p^2S(\frac{p^{r-2}-3}{4})\pmod{p^{r}}$ for $p\equiv3\pmod4$ and odd $r\ge3$.
+\end{enumerate}
+Guo and Zudilin \cite{GZ} proved case (1) for all $r$ by $q$-analogues. Their method gives case (2) modulo $p^{2r}$, which is the full
+modulus only for $r=2$. Jana and Kalita \cite{JK} announced a proof of case (3), but later withdrew it, stating that it contained
+mistakes. We know of no proof of case (2) for even $r\ge4$ or of case (3).
+
+For $p\equiv3\pmod4$ we have $\lfloor p^r/4\rfloor=\frac{p^r-1}{4}$ when $r$ is even and $\frac{p^r-3}{4}$ when $r$ is odd, so cases (2) and (3)
+together read as follows.
+
+\begin{theorem}\label{thm:main}
+Let $p\equiv3\pmod4$ be prime, let $r\ge2$, and put $m_r=\lfloor p^r/4\rfloor$. Then
+\[
+S(m_r)\equiv p^2\,S(m_{r-2})\pmod{p^{e_r}},\qquad e_r=\begin{cases}3r-2&\text{if $r$ is even},\\ r&\text{if $r$ is odd}.\end{cases}
+\]
+\end{theorem}
+
+Here and below, for $x,y\in\Q$ we write $x\equiv y\pmod{p^e}$ when $v(x-y)\ge e$, where $v=v_p$ is the $p$-adic valuation and $v(0)=\infty$.
+
+\begin{example}\label{ex:small}
+For $p=3$ and $r=3$ we have $m_3=6$ and $m_1=0$, and
+\[
+S(6)-9\,S(0)=-\frac{2277654863808879}{2^{48}},
+\]
+whose numerator is divisible by $3^3$ but not by $3^4$. For $p=7$ and $r=2$, the difference $S(12)-49$ is divisible by exactly $7^4=7^{3r-2}$. So
+neither exponent can be raised in general. (For $p=3$ and $r=2$ the difference $S(2)-9=-264627/2^{15}$ is divisible by $3^7$, more than
+required.)
+\end{example}
+
+\subsection*{Outline}
+\Cref{sec:sum} evaluates a terminating hypergeometric sum. \Cref{sec:interp} uses it to write $S(m)$ as a sum of explicit rational
+weights $W(x)$, one for each element $x$ of the set $\{\frac14,\frac54,\dots,m+\frac14\}$, by Lagrange interpolation. It also shows that the
+weights at level $r$ whose node is divisible by $p^2$ are $p^2$ times the weights at level $r-2$, up to a factor close to $1$. This reduces
+the theorem to bounding the remaining weights. For even $r$ we compute their valuations exactly (\cref{sec:even}). For odd $r$ single
+weights are not small enough, and we show instead that their sum cancels modulo $p^r$, using central binomial coefficients and a Lucas-type
+congruence (\cref{sec:odd}).
+
+\subsection*{Conventions}
+Throughout, $p\equiv3\pmod4$ is prime, $a=\frac14$, and $\Zp$ is the ring of rationals whose denominator is prime to $p$. Note that $2$ and $4$
+are units of $\Zp$, and that $v(4x)=v(x)$.
+
+\section{A terminating sum}\label{sec:sum}
+
+\begin{lemma}\label{lem:sum}
+For every integer $j\ge0$, with $x=a+j$,
+\begin{equation}\label{eq:term}
+\sum_{k=0}^{j}(-1)^k\,\frac{a+2k}{a}\,\frac{(a)_k\,(a-x)_k\,(a+x)_k}{k!\,(1-x)_k\,(1+x)_k}=(-1)^j\,\frac{x}{a}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $T(j,k)$ be the $k$-th summand for $0\le k\le j$, and $T(j,k)=0$ for $k>j$. (The factor $(a-x)_k$ contains $a-x+j=0$ once $k>j$, so the
+formula itself vanishes there; we only use that $T(j,j+1)=0$.) For $j\ge1$ put
+\[
+R(j,k)=-\frac{2a+2j-1}{j}\cdot\frac{k\,(a+j+k)}{(a+2k)(2a+j-1+k)}.
+\]
+We claim that for $0\le k\le j$,
+\begin{equation}\label{eq:wz}
+T(j,k)+\frac{a+j}{a+j-1}\,T(j-1,k)=R(j,k+1)\,T(j,k+1)-R(j,k)\,T(j,k).
+\end{equation}
+Divide by $T(j,k)$ and compute the ratios $T(j,k+1)/T(j,k)$ and $T(j-1,k)/T(j,k)$ from $(c)_{k+1}=(c)_k(c+k)$. With $b=a+j$ and
+$c=2a+j-1$, the claim becomes
+\[
+1+\frac{(j-k)\,c\,(b+k)}{j\,(c+k)\,(b-1-k)}=\frac{2b-1}{j\,(a+2k)}\left(\frac{(j-k)(a+k)}{b-1-k}+\frac{k(b+k)}{c+k}\right),
+\]
+which is a rational-function identity in $a,j,k$ and can be checked by clearing denominators. Now sum \eqref{eq:wz} over $0\le k\le j$. The
+right side telescopes to $R(j,j+1)T(j,j+1)-R(j,0)T(j,0)=0$, since $T(j,j+1)=0$ and $R(j,0)=0$. Writing $\Sigma_j$ for the left side of
+\eqref{eq:term}, and noting $T(j-1,j)=0$, we get $\Sigma_j=-\frac{a+j}{a+j-1}\Sigma_{j-1}$. Since $\Sigma_0=1$, induction gives
+$\Sigma_j=(-1)^j(a+j)/a$.
+\end{proof}
+
+\section{The interpolation weights}\label{sec:interp}
+
+Fix $m\ge0$ and let $Y_m=\{a+j:0\le j\le m\}$. For $x=a+j\in Y_m$ define
+\begin{equation}\label{eq:W}
+W_m(x)=(-1)^j\,\frac{x}{a}\cdot\frac{\prod_{l=1}^{m}\bigl(1-x^2/l^2\bigr)}{\prod_{y\in Y_m,\,y\ne x}\bigl(1-x^2/y^2\bigr)}.
+\end{equation}
+
+\begin{lemma}\label{lem:decomp}
+$S(m)=\sum_{x\in Y_m}W_m(x)$.
+\end{lemma}
+
+\begin{proof}
+Since $(a-x)_k(a+x)_k=\prod_{i<k}\bigl((a+i)^2-x^2\bigr)$ and $(1-x)_k(1+x)_k=\prod_{l=1}^{k}(l^2-x^2)$, the $k$-th summand of
+\eqref{eq:term} depends on $x$ only through $z=x^2$. Define a function of $z$ by
+\[
+F(z)=\prod_{l=1}^{m}\Bigl(1-\frac{z}{l^2}\Bigr)\cdot\sum_{k=0}^{m}(-1)^k\,\frac{a+2k}{a}\,\frac{(a)_k}{k!}\,
+\frac{\prod_{i<k}\bigl((a+i)^2-z\bigr)}{\prod_{l=1}^{k}(l^2-z)}.
+\]
+In the $k$-th term the factors $l^2-z$ with $l\le k$ cancel against the front product, so $F$ is a polynomial in $z$ of degree at most $m$. At
+$z=0$ the $k$-th summand is $(-1)^k\frac{a+2k}{a}(a)_k^3/k!^3$, and $\frac{a+2k}{a}=8k+1$, so $F(0)=S(m)$. At $z=x^2$ with $x=a+j\in Y_m$, every
+term with $k>j$ vanishes because it contains the factor $(a+j)^2-x^2$, so \cref{lem:sum} gives
+\[
+F(x^2)=(-1)^j\frac{x}{a}\prod_{l=1}^{m}\Bigl(1-\frac{x^2}{l^2}\Bigr).
+\]
+The $m+1$ numbers $y^2$, $y\in Y_m$, are distinct and nonzero. Lagrange interpolation at these nodes gives
+\[
+F(0)=\sum_{x\in Y_m}F(x^2)\prod_{y\ne x}\frac{0-y^2}{x^2-y^2}=\sum_{x\in Y_m}F(x^2)\prod_{y\ne x}\frac{1}{1-x^2/y^2},
+\]
+which is the claim.
+\end{proof}
+
+From now on let $r\ge2$, $N=p^r$, $m=m_r=\lfloor N/4\rfloor$, and $W=W_{m_r}$. For a node $x\in Y_m$ write $t(x)=v(x)=v(4x)$. Since $4x$ runs over
+the integers $\equiv1\pmod4$ in $[1,N]$, we have $0\le t(x)\le r$, with $t(x)=r$ only for $x=N/4$, which occurs only when $r$ is even.
+
+\begin{lemma}[Descent]\label{lem:descent}
+The map $x\mapsto x/p^2$ is a bijection from $\{x\in Y_{m_r}:t(x)\ge2\}$ onto $Y_{m_{r-2}}$, and for such $x$
+\[
+W_{m_r}(x)=p^2\,W_{m_{r-2}}(x/p^2)\,U(x),\qquad U(x)=\frac{\prod_{1\le l\le m,\ v(l)\le1}(1-x^2/l^2)}{\prod_{y\in Y_m,\ v(y)\le1}(1-x^2/y^2)},
+\]
+where $U(x)\equiv1\pmod{p^{2t(x)-2}}$.
+\end{lemma}
+
+\begin{proof}
+If $t(x)\ge2$ then $4x/p^2$ is an integer, congruent to $1$ modulo $4$ because $p^2\equiv1\pmod4$, and at most $N/p^2$; so $x/p^2\in Y_{m_{r-2}}$, and
+conversely. If $x=a+j$ and $x/p^2=a+j'$, then $j=p^2j'+\frac{p^2-1}{4}$, and $\frac{p^2-1}{4}$ is even because $p^2\equiv1\pmod8$; so $(-1)^j=(-1)^{j'}$.
+
+In \eqref{eq:W}, split each product according to whether $p^2$ divides the index. The factors with $l=p^2l'$ are $1-(x/p^2)^2/l'^2$ with
+$1\le l'\le\lfloor m/p^2\rfloor=m_{r-2}$. The factors with $y=p^2y'$ are $1-(x/p^2)^2/y'^2$ with $y'\in Y_{m_{r-2}}$, $y'\ne x/p^2$, by the
+bijection. Together with $x/a=p^2\cdot(x/p^2)/a$ this gives the displayed identity. Each remaining factor is $1-x^2/l^2$ or $1-x^2/y^2$ with
+$v(l)\le1$ or $v(y)\le1$, so it is $1$ modulo $p^{2t-2}$. Hence $U(x)$ is a quotient of units that are $1$ modulo $p^{2t-2}$.
+\end{proof}
+
+By \cref{lem:decomp,lem:descent}, applied at levels $r$ and $r-2$,
+\begin{equation}\label{eq:split}
+S(m_r)-p^2S(m_{r-2})=\sum_{t(x)\le1}W(x)+\sum_{t(x)\ge2}p^2\,W_{m_{r-2}}(x/p^2)\bigl(U(x)-1\bigr).
+\end{equation}
+
+\section{Even \texorpdfstring{$r$}{r}}\label{sec:even}
+
+\begin{lemma}\label{lem:even}
+Let $r\ge0$ be even and $N=p^r$. Then $v(W(x))=3r-2t(x)$ for every $x\in Y_{m_r}$.
+\end{lemma}
+
+\begin{proof}
+For $r=0$ the only node is $x=a$ and $W(a)=1$. Let $r\ge2$ and $h=N/4$, so that $m=(N-1)/4$ and $Y_m=\{h-i:0\le i\le m\}$. Fix $x=h-i$ and let
+$s=v(i)$ if $i>0$. Write $1-x^2/l^2=(l-x)(l+x)/l^2$, and similarly for $y$.
+
+For $1\le l\le m$ with $l\ne i$, compare the factor $1-x^2/l^2$ in the numerator with the factor $1-x^2/(h-l)^2$ in the denominator. Up to sign and
+powers of $2$, their numerators are $(4l+4i-N)(4l-4i+N)$ and $(4i-4l)(2N-4l-4i)$. Since $0<l+i<N/2$ and $0<|l-i|<N/4$, both $l+i$ and $l-i$ have
+valuation less than $r$, so $v(4l+4i-N)=v(l+i)=v(2N-4l-4i)$ and $v(4l-4i+N)=v(l-i)$. Also $v(h-l)=v(N-4l)=v(l)$. So the two factors have equal
+valuation, and they cancel in $v(W(x))$. The map $l\mapsto h-l$ matches the numerator indices $l\ne i$ with the denominator nodes other than $x$ and $h$.
+
+If $i=0$, then $x=h$, nothing is left unpaired, and $v(W(x))=v(x/a)=r=3r-2t(x)$. If $i>0$, two factors are left: the numerator factor at $l=i$, which
+is $1-x^2/i^2=h(2i-h)/i^2$ of valuation $r+s-2s=r-s$, and the denominator factor at $y=h$, which is $1-x^2/h^2=i(2h-i)/h^2$ of valuation $2s-2r$. With
+$v(x/a)=v(N-4i)=s=t(x)$ we get $v(W(x))=s+(r-s)-(2s-2r)=3r-2s$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main} for even $r$]
+In \eqref{eq:split}, the first sum has valuation at least $3r-2$ by \cref{lem:even}. In the second sum, put $t=t(x)\ge2$; then $x/p^2$ has $t-2$ and
+lies at the even level $r-2$, so by \cref{lem:even,lem:descent} each term has valuation at least
+\[
+2+\bigl(3(r-2)-2(t-2)\bigr)+(2t-2)=3r-2.\qedhere
+\]
+\end{proof}
+
+\section{Odd \texorpdfstring{$r$}{r}}\label{sec:odd}
+
+Let $r\ge1$ be odd, $N=p^r\equiv3\pmod4$, $m=m_r=\frac{N-3}{4}$, $h=N/4$ and $L=2m+1=\frac{N-1}{2}$. The nodes are $x=h-u$ with $u=i+\frac12$ and
+$0\le i\le m$, where $x=a+j$ with $j=m-i$, and $t(x)=v(u)=v(2i+1)$. Put
+\[
+B_n=\frac{(\frac12)_n}{n!}=\frac{1}{4^n}\binom{2n}{n},\qquad C=\Bigl(\frac{(\frac12)_{m+1}}{m!}\Bigr)^2.
+\]
+
+\begin{lemma}\label{lem:approx}
+For each node, $W(x)=-\frac{2C}{a}\cdot\frac{(-1)^j}{u}\,B_j\,B_{L-j}\,(1+\delta)$ with $v(\delta)\ge1$. Moreover $v(C)=r-1$, and
+$v(B_j)+v(B_{L-j})\ge2\lceil t(x)/2\rceil$. Hence $v(W(x))\ge r-1$, and $v(W(x))\ge r$ when $t(x)$ is odd.
+\end{lemma}
+
+\begin{proof}
+Write the nodes as $y=h-w$ with $w\in\{\frac12,\frac32,\dots,m+\frac12\}$, and expand \eqref{eq:W} into linear factors $x$, $y$, $l\pm x$, $y\pm x$.
+Replacing $h$ by $0$ changes each factor by a ratio in $1+p\Zp$. For example, $4(y+x)=2N-2\cdot2(u+w)$, where $b=2(u+w)$ is a nonzero integer with
+$|b|\le4m+2=N-1$, so $v(b)<r$ and $2N-2b=-2b\,(1-N/b)$ with $v(N/b)\ge1$. The factors $4x$, $4y$, $4(l\pm x)$ and $4(y-x)$ are handled in the same
+way, with $b=2u$, $2w$, $2(l\pm u)$ and $2(w-u)$, all nonzero with $|b|<N$.
+
+After this replacement, $x$ becomes $-u$ and $y$ becomes $-w$, and $W(x)$ becomes
+\[
+(-1)^{j}\Bigl(-\frac{u}{a}\Bigr)\frac{\prod_{l=1}^{m}(l^2-u^2)}{m!^2}\cdot\frac{\prod_{w\ne u}w^2}{\prod_{w\ne u}(w^2-u^2)}
+=\frac{(-1)^{j+1}C}{a\,u}\cdot\frac{\prod_{l=1}^{m}(l^2-u^2)}{\prod_{w\ne u}(w^2-u^2)},
+\]
+using $\prod_w w=(\frac12)_{m+1}$. Splitting $l-u$ at $l=i$ gives $\prod_{l=1}^{m}(l-u)=(-1)^i(\frac12)_i(\frac12)_{m-i}$, and
+$\prod_{l=1}^m(l+u)=(\frac12)_{m+i+1}/(\frac12)_{i+1}$; so $\prod_l(l^2-u^2)=(-1)^i(\frac12)_{m-i}(\frac12)_{m+i+1}/u$. Similarly
+$\prod_{w\ne u}(w-u)=(-1)^i\,i!\,(m-i)!$ and $\prod_{w\ne u}(w+u)=(m+i+1)!/(i!\cdot2u)$. Since $m-i=j$ and $m+i+1=L-j$, the quotient is
+$2B_jB_{L-j}$, which gives the approximation.
+
+For the valuations we use Legendre's formula. Let $d=p^s$ with $s\ge1$. From $4m=N-3$ we get $m\equiv\frac{d-3}{4}\pmod d$ for odd $s\le r$ and
+$m\equiv\frac{3d-3}{4}\pmod d$ for even $s\le r$. The number of $0\le i\le m$ with $d\mid2i+1$ is $\lfloor m/d\rfloor$, plus one exactly when
+$m\bmod d\ge\frac{d-1}{2}$, that is, exactly when $s$ is even. So $v((\frac12)_{m+1})-v(m!)$ is the number of even $s\le r$, which is $\frac{r-1}{2}$,
+and $v(C)=r-1$.
+
+By Kummer's theorem $v(B_n)=\sum_{s\ge1}\bigl(\lfloor2n/p^s\rfloor-2\lfloor n/p^s\rfloor\bigr)$, a sum of terms $0$ or $1$, where the $s$-th term
+is $1$ exactly when $n\bmod p^s\ge p^s/2$. If $s\le t(x)$ is odd, then $i\equiv\frac{d-1}{2}\pmod d$, so $j=m-i$ and $L-j=m+i+1$ are both
+$\equiv\frac{3d-1}{4}\pmod d$, which is larger than $d/2$. So each of $B_j$ and $B_{L-j}$ gets at least one from each odd $s\le t(x)$, and
+$v(B_j)+v(B_{L-j})\ge2\lceil t/2\rceil$. Finally $v(W(x))=v(C)-t+v(B_j)+v(B_{L-j})\ge r-1-t+2\lceil t/2\rceil$.
+\end{proof}
+
+\begin{lemma}\label{lem:cancel}
+If $r\ge3$ is odd, then $\sum_{t(x)=0}W(x)\equiv0\pmod{p^r}$.
+\end{lemma}
+
+\begin{proof}
+For $t(x)=0$, the number $\frac{(-1)^j}{u}B_jB_{L-j}$ lies in $\Zp$, so by \cref{lem:approx} $W(x)\equiv-\frac{2C}{a}\frac{(-1)^j}{u}B_jB_{L-j}\pmod{p^r}$.
+As $v(C)=r-1$ and $2u=L-2j$, it suffices to show that
+\[
+\Sigma=\sum_{\substack{0\le j\le m\\ p\nmid L-2j}}\frac{(-1)^jB_jB_{L-j}}{L-2j}\equiv0\pmod p.
+\]
+The substitution $j\mapsto L-j$ maps $[0,m]$ onto $[m+1,L]$ and leaves the summand unchanged, because $L$ is odd. So $2\Sigma$ is the same sum taken over
+$0\le j\le L$.
+
+Let $H=\frac{p-1}{2}$; it is odd because $p\equiv3\pmod4$. The base-$p$ digits of $L=\frac{p^r-1}{2}$ are all equal to $H$. We claim that
+$B_n\equiv\prod_bB_{n_b}\pmod p$ for $0\le n<p^r$ with digits $n_b$. If some digit exceeds $H$, both sides are $\equiv0$: the left by Kummer's
+theorem and the right because $p$ divides $\binom{2n_b}{n_b}$. Otherwise doubling $n$ produces no carries, so Lucas's theorem gives
+$\binom{2n}{n}\equiv\prod_b\binom{2n_b}{n_b}$, and $4^n\equiv\prod_b4^{n_b}$ by Fermat's little theorem.
+
+So only $j$ whose digits $j_b$ are all at most $H$ contribute; then $L-j$ has digits $H-j_b$, and $(-1)^j=\prod_b(-1)^{j_b}$. The condition
+$p\nmid L-2j$ and the residue of $L-2j$ modulo $p$ depend only on $j_0$. Hence $2\Sigma$ factors modulo $p$ as a sum over $j_0$ times, for each of the
+$r-1\ge2$ higher digits, the factor
+\[
+\sum_{q=0}^{H}(-1)^qB_qB_{H-q},
+\]
+which vanishes because $q\mapsto H-q$ changes the sign of each term, $H$ being odd.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main} for odd $r$]
+In \eqref{eq:split}, the terms with $t(x)=0$ add up to $0$ modulo $p^r$ by \cref{lem:cancel}, and those with $t(x)=1$ have valuation at least $r$ by
+\cref{lem:approx}. In the second sum, $x/p^2$ lies at the odd level $r-2\ge1$, so $v(W_{m_{r-2}}(x/p^2))\ge r-3$ by \cref{lem:approx}, and each term has
+valuation at least $2+(r-3)+(2t-2)\ge r+1$.
+\end{proof}
+
+\begin{remark}
+The proof includes $p=3$. The even case uses only the valuations of single weights, while the odd case needs the cancellation of
+\cref{lem:cancel}: at odd levels the weights at nodes prime to $p$ have valuation exactly $r-1$ in general. Numerically the exponents of
+\cref{thm:main} are attained for every prime $7\le p\le23$ and $r\le4$ that we tried, while for $p=3$ the difference is often divisible by a higher power.
+\end{remark}
+
+\section{Formal verification and the use of AI}
+
+\Cref{thm:main} has been formalised and proved in Lean~4 with the Mathlib library, as \texttt{P070.main\_theorem}:
+\begin{center}\small
+\begin{tabular}{@{}l@{}}
+\verb|theorem main_theorem (p r : ℕ) (hp : p.Prime) (hmod : p % 4 = 3) (hr : 2 ≤ r) :|\\
+\verb|    D p r = 0 ∨ (exponent r : ℤ) ≤ padicValRat p (D p r)|
+\end{tabular}
+\end{center}
+Here \verb|D p r| is $S(\lfloor p^r/4\rfloor)-p^2S(\lfloor p^{r-2}/4\rfloor)$ with $S$ as in \eqref{eq:S}, and \verb|exponent r| is $e_r$. The proof depends only on
+Lean's three standard axioms. The code is at
+\begin{center}
+\url{https://github.com/matthewfongappdev-lgtm/swisher-f3-supercongruence}
+\end{center}
+The Lean proof follows this note, with small differences in the odd case: it uses $\binom{2n}{n}$ in place of $B_n$, only the lower bound
+$v(C)\ge r-1$, and a slightly different bound for $v(B_j)+v(B_{L-j})$ that still gives what \cref{lem:approx} is used for.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+This note & Lean name\\
+\midrule
+\Cref{lem:sum} & \verb|certificate|, \verb|terminating_sum|, \verb|evaluation|\\
+\Cref{lem:decomp} & \verb|decomposition|\\
+\Cref{lem:descent} and \eqref{eq:split} & \verb|weight_descent|, \verb|residual_bound|, \verb|D_split|\\
+\Cref{lem:even} & \verb|weight_val_even_all|\\
+Even case & \verb|even_case|\\
+\Cref{lem:approx} & \verb|weight_near|, \verb|cb_val_top|, \verb|cb_val_node|, \verb|weight_lower|, \verb|weight_one|\\
+\Cref{lem:cancel} & \verb|digit_cancel|, \verb|model_cancel|, \verb|unit_cancel|\\
+Odd case & \verb|odd_first_sum|, \verb|odd_case|\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof was found by large language models (OpenAI GPT and Anthropic Claude models) working in an automated pipeline that the author designed.
+The models also wrote the Lean code and drafted this note. The author chose the problem and directed the work. No human referee has checked
+the result.
+
+\begin{thebibliography}{9}
+\bibitem{GZ} V.~J.~W. Guo and W.~Zudilin, \emph{Dwork-type supercongruences through a creative $q$-microscope}, J. Combin. Theory Ser.~A
+\textbf{178} (2021), 105362. \href{https://arxiv.org/abs/2001.02311}{arXiv:2001.02311}.
+\bibitem{GW} V.~J.~W. Guo and C.~Wang, \emph{Refinements of Van Hamme's (E.2) and (F.2) supercongruences and two supercongruences by Swisher},
+J. Math. Anal. Appl. \textbf{551} (2025), 129673. \href{https://arxiv.org/abs/2501.09626}{arXiv:2501.09626}.
+\bibitem{JK} A.~Jana and G.~Kalita, \emph{Proof of a supercongruence conjecture of (F.3) of Swisher using the WZ-method},
+\href{https://arxiv.org/abs/2011.02762}{arXiv:2011.02762} (2020; withdrawn 2024).
+\bibitem{Sw} H.~Swisher, \emph{On the supercongruence conjectures of van Hamme}, Res. Math. Sci. \textbf{2} (2015), Art.~18.
+\href{https://arxiv.org/abs/1504.01028}{arXiv:1504.01028}.
+\bibitem{VH} L.~Van Hamme, \emph{Some conjectures concerning partial sums of generalized hypergeometric series}, in: $p$-adic Functional
+Analysis (Nijmegen, 1996), Lecture Notes in Pure and Appl. Math. \textbf{192}, Dekker, New York, 1997, pp.~223--236.
+\end{thebibliography}
+\end{document}
