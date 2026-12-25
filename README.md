@@ -8,7 +8,7 @@ Let S(m) = Σ_{k=0}^{m} (−1)ᵏ (8k+1) (1/4)ₖ³ / k!³. For every prime p �
 
 ## What is checked
 
-Every push runs [`.github/workflows/lean.yml`](.github/workflows/lean.yml), which builds `Problems/P070.lean` against a pinned Mathlib, confirms that the files contain no `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe` or `opaque`, checks that `P070.main_theorem` use only `propext`, `Classical.choice` and `Quot.sound`, and re-checks the compiled proofs with `leanchecker`.
+Every push runs [`.github/workflows/lean.yml`](.github/workflows/lean.yml), which builds `Problems/P070.lean` against a pinned Mathlib, confirms that the files contain no `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe` or `opaque`, checks that `P070.main_theorem` uses only `propext`, `Classical.choice` and `Quot.sound`, and re-checks the compiled proofs with `leanchecker`.
 
 ## Build it yourself
 
